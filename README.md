@@ -147,3 +147,15 @@ MIT; see [LICENSE](LICENSE). Third-party notices are preserved in
 [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt). See
 [CONTRIBUTING.md](CONTRIBUTING.md) for contributions and
 [SECURITY.md](SECURITY.md) for private security reporting.
+
+## About ĀYŌDÈ
+
+ĀYŌDÈ is a public benefit corporation dedicated to advancing youth through
+opportunities in digital education. As part of that public mission, we develop our
+internal tooling in the open and release it under the [MIT License](LICENSE), so
+that what we build for our own programs can be inspected, reused and improved by
+anyone.
+
+This project is one of the components we have chosen to release; our educational
+platform and client applications are proprietary. Learn more at
+[ayode.institute](https://ayode.institute).
