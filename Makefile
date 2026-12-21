@@ -12,7 +12,7 @@ build:
 	go build -trimpath ./...
 
 fmt:
-	gofmt -l -w cmd mcp-args jcshash githubrate activityregistry 2>/dev/null || true
+	gofmt -l -w cmd mcpargs githubrate activityregistry
 
 vet:
 	go vet ./...

@@ -8,8 +8,8 @@ https://ayode.institute
 
 # topi
 
-Generic command-line tools an agent host uses — nothing about any particular
-client's process, roles, repositories or schemas.
+Generic tools an agent host uses — one command (`jcshash`) and three libraries —
+nothing about any particular client's process, roles, repositories or schemas.
 
 ![A male topi in Queen Elizabeth National Park, Uganda](https://upload.wikimedia.org/wikipedia/commons/thumb/2/28/Topi_%28Damaliscus_lunatus_jimela%29_male.jpg/960px-Topi_%28Damaliscus_lunatus_jimela%29_male.jpg)
 
@@ -21,21 +21,26 @@ inside) the host that happened to need them first.
 
 | Tool | Package / binary | What it provides |
 | --- | --- | --- |
-| `mcp-args` | `mcp-args` (package `mcpargs`) | Strict decoding of MCP tool-call arguments: exact keys, no coercion, named refusals |
+| `mcpargs` | `mcpargs` (package `mcpargs`; library, no binary) | Strict decoding of MCP tool-call arguments: unknown fields refused, zero-argument tools refused, named refusals |
 | `jcshash` | `cmd/jcshash` | RFC 8785 canonical JSON and its SHA-256, for one JSON or YAML file |
-| `githubrate` | `githubrate` (package `githubrate`) | GitHub rate-limit accounting and back-off decisions, GraphQL budget parsing, request classification |
+| `githubrate` | `githubrate` (package `githubrate`) | GitHub rate-limit accounting and back-off decisions, GraphQL budget observation, rate-limit header parsing, request classification |
 | `activityregistry` | `activityregistry` | One generic activity-record envelope (identity, kind, producer, subject, lifecycle, references, opaque payload, digest) and its content-integrity verification. It carries no domain vocabulary and no store. |
+
+`mcpargs` also exposes `DeclaresNoArguments` and
+`RejectArgumentsForZeroArgumentTool`, which refuse a non-empty argument object
+sent to a tool whose descriptor declares no properties at all.
 
 ## Contents
 
 - [Install](#install)
 - [Commands](#commands)
 - [The record envelope](#the-record-envelope)
-- [The genericity rule](#the-genericity-rule)
 - [Build and validate](#build-and-validate)
+- [The genericity rule](#the-genericity-rule)
 - [Status](#status)
 - [Documentation](#documentation)
 - [License](#license)
+- [About ĀYŌDÈ](#about-āyōdè)
 
 ## Install
 
@@ -70,10 +75,10 @@ One JSON object on standard output:
 {"canonical":"{\"a\":\"x\",\"b\":1}","sha256":"…","sizeBytes":15}
 ```
 
-`-format` is `auto`, `json` or `yaml`; `auto` decides by file extension and then
-falls back to trying JSON before YAML. An unreadable file, an unsupported format,
-or input that will not canonicalize exits non-zero with the reason on standard
-error.
+`-format` is `auto`, `json` or `yaml`; `auto` reads `.yaml` and `.yml` as YAML
+and otherwise tries JSON first, then YAML. An unreadable file, an unsupported
+format, or input that will not canonicalize exits non-zero with the reason on
+standard error.
 
 ## The record envelope
 
@@ -84,7 +89,7 @@ The public contract is the envelope, not the payload:
   "producer": "opaque identity", "subject": {"ref": "opaque"},
   "lifecycle": {"state": "…", "startedAt": "…", "finishedAt": "…"},
   "references": [{"name": "…", "ref": "…"}],
-  "payload": { /* opaque to this project; the client owns the schema for `kind` */ },
+  "payload": {"client": "opaque"},
   "digest": "…" }
 ```
 
@@ -103,17 +108,20 @@ consumer is that consumer's private schema published by mistake.
 
 ```sh
 make check          # gofmt, go vet, go test -count=1 ./...
-make build          # every binary and package
+make build          # compile every package (no executable is written; use go install for jcshash)
 ```
 
-Each package carries its own tests; they use no network and no credentials.
+Each library package carries its own tests; `cmd/jcshash` has no test file. They
+use no network and no credentials.
 
 ## The genericity rule
 
-Nothing here may name a client. No role keys, no repository slugs, no stack,
-schema, issue or project identifiers, no client vocabulary in messages or tests.
-A tool that needs a client fact takes it as a parameter or a configuration file;
-a tool whose interface would differ per client belongs to that client, not here.
+Nothing in a package's exported API or user-facing messages may name a client.
+No role keys, no repository slugs, no stack, schema, issue or project identifiers,
+no client vocabulary in exported names or messages. A tool that needs a client
+fact takes it as a parameter or a configuration file; a tool whose interface would
+differ per client belongs to that client, not here. Non-exported provenance
+comments may record where code came from; they are not part of the contract.
 
 This is why the record vocabulary left. An envelope that says "identity, kind,
 producer, subject, lifecycle, references, opaque payload, digest" names nobody; a
@@ -127,8 +135,9 @@ schemas went to the clients that produce them.
 `v0.x`, pre-release. The packages are in use and the record envelope is versioned
 (`version: 2`), but no compatibility promise is published yet: a breaking change
 may land in a minor release, and its commit message says so. The envelope's own
-surface is `Seal`, `DecodeEnvelope`, `Verify` and the four envelope types; that is
-the whole contract this repository offers for records.
+surface is `Seal`, `DecodeEnvelope`, `Verify`, `EnvelopeVersion`, the
+`ErrEnvelope` refusal sentinel, and the four envelope types; that is the whole
+contract this repository offers for records.
 
 ## Documentation
 
@@ -138,8 +147,13 @@ Full API documentation is published on pkg.go.dev:
 - [githubrate](https://pkg.go.dev/github.com/ayode-institute/topi/githubrate)
 - [mcpargs](https://pkg.go.dev/github.com/ayode-institute/topi/mcpargs)
 
-Each package documents every exported identifier and carries runnable examples
-where a signature alone does not show the contract.
+Each library package documents every exported declaration; `mcpargs` and
+`githubrate` carry runnable examples, and `activityregistry`'s seal/decode round
+trip is covered by tests.
+
+Repository workflow and development setup are documented in
+[AGENTS.md](AGENTS.md), [.agents/workflow.md](.agents/workflow.md) and
+[.agents/repository.md](.agents/repository.md).
 
 ## License
 
