@@ -28,12 +28,12 @@ type result struct {
 }
 
 func main() {
-	filePath := flag.String("file", "", "Path to a JSON file to canonicalize")
+	filePath := flag.String("file", "", "Path to a JSON or YAML file to canonicalize")
 	format := flag.String("format", "auto", "Input format: auto, json, or yaml")
 	flag.Parse()
 
 	if *filePath == "" {
-		fmt.Fprintln(os.Stderr, "Missing required flag: --file")
+		fmt.Fprintln(os.Stderr, "Missing required flag: -file")
 		os.Exit(2)
 	}
 

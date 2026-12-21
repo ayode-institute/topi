@@ -8,13 +8,15 @@ https://ayode.institute
 
 # Activity registry: the envelope only
 
-This package is an independent, standard-library Go module supplying **one
-generic activity-record envelope** and nothing else. Use Go 1.25 or newer.
+This package is part of the `topi` module and imports only the Go standard
+library. It supplies **one generic activity-record envelope** and nothing else.
+Use Go 1.27.4 or newer.
 
 An envelope carries an identity, a kind, a producer, a subject, a lifecycle, a
 list of references, an **opaque** payload and a digest over its exact canonical
 bytes. Which fields the payload carries and what their values mean is the
-client's schema for its `Kind`; this package never looks inside it.
+client's schema for its `Kind`; this package never interprets the payload's
+fields.
 
 ```go
 type Envelope struct {
@@ -70,14 +72,10 @@ therefore one whose bytes have not changed since it was sealed.
 ## Ownership moved to the clients
 
 The payload vocabularies that used to live here do not belong in a public package
-whose meaning is supplied by one consumer:
-
-- **Klipspringer** owns its capture-event rows (`internal/record` in that
-  repository).
-- **Blesbok** owns its gateway, model-call, provider-attempt and capture-event
-  rows (`records` in that repository).
-- **The consuming backend adapter** owns the review, segment, checkpoint,
-  findings and posting rows it produces.
+whose meaning is supplied by one consumer. The consumers that produce these rows
+own their schemas and stores; this repository names none of them, because a public
+package that lists one client's kinds is that client's private schema published
+by mistake.
 
 The bounded spill store, the replay/join index, the snapshot and query surface and
 the shared conformance corpus were removed with them. A consumer that needs a
