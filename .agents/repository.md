@@ -43,6 +43,16 @@ Go 1.27.4. Tests use no network and no credentials.
 - A refusal is a first-class result: name the input that was refused, never
   repair it silently.
 
+## Code search
+
+`.puku.json` configures the curated documentation and source paths used by
+puku's semantic and hybrid search. When puku is available, use
+`puku query callers|affected|symbol|references|explain` for code-graph
+questions and `puku query lexical|exact|semantic|hybrid` for text evidence; the
+index must exist (`puku index build` or `puku index refresh`). Puku is a static
+index: verify cited files and never treat an unavailable or stale index as
+coverage.
+
 ## Out of scope
 
 Client-specific tools, and any package whose interface would change per consumer.
